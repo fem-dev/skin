@@ -49,7 +49,7 @@ jobs:
 
       - name: Build NIKA avatar
         run: |
-          blender --background --python scripts/build_nika_avatar.py -- \
+          blender --background --python-exit-code 1 --python scripts/build_nika_avatar.py -- \
             --input build/source/princess.glb \
             --output-dir build/output \
             --config assets/config/nika_avatar.json \
@@ -57,7 +57,7 @@ jobs:
 
       - name: Re-import and validate GLB and FBX
         run: |
-          blender --background --python scripts/validate_exports.py -- \
+          blender --background --python-exit-code 1 --python scripts/validate_exports.py -- \
             --glb build/output/nika-avatar.glb \
             --fbx build/output/nika-avatar.fbx \
             --report build/output/validation-report.json
