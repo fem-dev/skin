@@ -1,13 +1,12 @@
 # Roblox Story Shorts Studio
 
-A production skill for creating synchronized Roblox-style vertical story shorts. Read SKILL.md as the source of truth.
+A practical Roblox machinima / Shorts production skill with project templates and validation scripts.
 
-## Coverage
-- 9:16 short-video planning and production
-- Roblox avatar / skin validation and preparation
-- Voice-first timing, alignment and subtitles
-- Emotion-aware facial acting and gestures
-- Camera, animation, continuity and sound design
-- Staged rendering and quality gates
+## Start
+1. Copy `templates/project/` into a working folder.
+2. Add permitted source assets under `assets/` and fill in the manifest.
+3. Edit the script, shot list, project settings and timeline.
+4. Run `python scripts/validate_project.py path/to/project`.
+5. If FFmpeg is installed, inspect a render with `python scripts/inspect_media.py output.mp4`.
 
-This repository contains the skill specification and project conventions. It does not bundle proprietary assets, voice models, or a complete rendering engine. Actual importer and renderer support depends on installed tools and must be validated in the target environment.
+This repository is a production skill and toolkit, not a bundled Roblox renderer, avatar converter, TTS service or animation engine. It requires the agent to detect real tool availability and state limitations honestly. See SKILL.md.

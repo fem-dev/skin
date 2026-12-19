@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "fps": 30,
+  "duration_seconds": 30,
+  "audio": [{"id": "AUD001", "path": "assets/audio/voice.wav", "kind": "voice", "start_seconds": 0.0, "end_seconds": 30.0}],
+  "dialogue": [
+    {"id": "D001", "speaker": "Narrator", "start_seconds": 0.0, "end_seconds": 2.0, "alignment": "manual_phrase"},
+    {"id": "D002", "speaker": "CH001", "start_seconds": 2.0, "end_seconds": 5.0, "alignment": "manual_phrase"}
+  ],
+  "captions": [{"id": "C001", "dialogue_id": "D001", "start_seconds": 0.0, "end_seconds": 2.0, "text": "Replace with final reviewed words."}],
+  "performance": [{"id": "E001", "dialogue_id": "D002", "start_seconds": 2.0, "end_seconds": 5.0, "emotion": "surprised", "intensity": 0.7, "gaze": "camera"}],
+  "sound_effects": []
+}

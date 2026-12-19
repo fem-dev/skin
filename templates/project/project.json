@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "title": "New Roblox Story Short",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "duration_seconds": 30,
+  "language": "en",
+  "audio_master": "assets/audio/voice.wav"
+}

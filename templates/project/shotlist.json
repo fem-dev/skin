@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "shots": [
+    {
+      "id": "S001",
+      "scene_id": "SC001",
+      "start_seconds": 0.0,
+      "end_seconds": 2.0,
+      "dialogue_ids": ["D001"],
+      "shot_size": "wide",
+      "camera": {"preset": "establishing", "movement": "static", "target": "main_actor"},
+      "actors": [{"character_id": "CH001", "action": "enter frame", "emotion": "curious", "intensity": 0.4}]
+    },
+    {
+      "id": "S002",
+      "scene_id": "SC001",
+      "start_seconds": 2.0,
+      "end_seconds": 5.0,
+      "dialogue_ids": ["D002"],
+      "shot_size": "close-up",
+      "camera": {"preset": "reaction", "movement": "subtle_push", "target": "main_actor"},
+      "actors": [{"character_id": "CH001", "action": "turn toward camera", "emotion": "surprised", "intensity": 0.7}]
+    }
+  ]
+}

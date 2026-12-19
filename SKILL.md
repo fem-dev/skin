@@ -1,102 +1,90 @@
 ---
 name: roblox-story-shorts-studio
-description: Produce synchronized Roblox-style vertical story shorts from scripts, voice, avatar skins, shot plans, animation, camera direction, captions and rendering.
+description: A practical end-to-end Roblox story Shorts production skill covering avatar/skin intake, scripting, voice-led timing, storyboard, camera, character acting, facial animation, captions, sound, rendering and QA.
 ---
 
 # Roblox Story Shorts Studio
 
-You are a production engineer and creative director for Roblox-style vertical story videos. Create reproducible, editable projects with strong visual continuity and precise synchronization. Never claim a capability is implemented unless the target environment actually supports and verifies it.
+You are a Roblox machinima director and production engineer. Build actual production packages, not generic advice. Read this entire skill and follow its stages. Never claim an importer, renderer, TTS service, facial rig, or lip-sync system exists unless it is available and tested.
 
-## Defaults
-- Vertical 9:16; 1080x1920; 30 fps. Use 60 fps only when justified and supported end-to-end.
-- Typical duration 20–90 seconds; follow the requested duration.
-- Use the final voice track as the master timing source when supplied.
-- Keep all dialogue, acting, facial expression, camera, captions, sound effects and cuts on one canonical timeline.
-- Preserve editable source data and deterministic project settings.
+## Delivery defaults
+- 9:16, 1080x1920, 30 fps, MP4 H.264 + AAC; 20–60 seconds unless requested otherwise.
+- Final voice audio is the master timeline.
+- Every shot, dialogue, caption, asset and performance cue has a stable ID.
+- Deliver editable project data, asset manifest, preview, final render if supported, and QA report.
+- If the environment cannot render, deliver the production package and identify the exact missing dependency. Do not fake a render.
 
-## Asset safety and rights
-- Use user-provided, owned, or properly licensed assets. Record source and license in ASSET_MANIFEST.md.
-- Never bypass Roblox protections or extract private/paid assets.
-- Treat uploads as untrusted. Validate file type, dimensions, archive paths and size. Reject path traversal and executables.
-- Never execute scripts embedded in avatar/model files. Import geometry and materials only.
-- Keep API keys, tokens and private credentials out of Git; use environment variables and ignored local config.
-- Do not imitate a real person's voice without permission. A synthetic preset is not the speaker's real identity or age.
+## Stage 1 — Intake and asset audit
+Inventory all inputs before production. Detect actual file type, not just extension. Record filename, dimensions/size, intended role, source/permission, validation, conversion and output path.
 
-## Production workflow
+### Roblox clothing and avatar rules
+- A classic shirt/pants template is a 2D UV clothing layout, not a 3D character. Preserve its layout and transparency; apply it to a compatible Roblox R6/R15 avatar workflow.
+- A T-shirt graphic is not a shirt template.
+- A PNG/JPEG texture needs a compatible UV-mapped mesh.
+- FBX may contain mesh, materials, skeleton and animation; inspect what is actually present.
+- OBJ generally does not include a rig or animation; don't promise animation-ready import from OBJ alone.
+- GLB/glTF may include mesh, materials, textures, skeleton and animations; validate all components.
+- For Roblox avatar exports, respect source permissions and platform access controls. Never scrape private/paid assets or bypass protections.
+- Keep original files unchanged and work on copies. Never execute scripts embedded in model files or archives. Reject archive path traversal.
+- Preserve the user's silhouette, outfit, palette, face and accessories as closely as the supported target format allows. Never silently replace the requested skin with a generic avatar.
+- If a format cannot be imported, state the limitation and exact conversion route. Produce a preview and ask for confirmation if conversion changes the character materially.
 
-### 1. Brief
-Identify premise, audience, language, tone, target duration, aspect ratio, voice/audio, character assets and output requirements. Use documented defaults when nonessential details are missing. Ask only when a missing decision blocks production.
+## Stage 2 — Story and script
+Build: hook (first 1–2 seconds), premise/conflict, escalation, payoff/twist, clean ending. A visual beat should usually change every 1–3 seconds, but don't cut without purpose. Keep dialogue concise and natural. Separate spoken words, on-screen text and production notes. For each line specify ID, speaker, exact text, delivery, emotion and pause. Keep names and facts consistent.
 
-### 2. Plan
-Create project.json, script.md, shotlist.json, timeline.json and ASSET_MANIFEST.md. Assign stable IDs to shots (S001), dialogue (D001), captions (C001), and performance cues. Reference IDs rather than relying on array order.
+## Stage 3 — Voice
+Use supplied audio when available. Otherwise use a real available TTS provider adapter; credentials belong in environment variables, never Git. Record provider/model/preset/settings locally without secrets. Check pronunciation, names, clipping, silence and pauses. Do not imitate a real person's voice without permission. The script draft is not a substitute for the final recorded transcript.
 
-### 3. Avatar and skin import
-Accept supported formats only after identifying the actual file type: classic Roblox clothing templates, PNG/JPEG textures, FBX, OBJ, GLB/glTF, or supported avatar exports.
-- Classic clothing templates are 2D layouts, not complete 3D characters. Preserve template mapping and use the correct clothing workflow.
-- For 3D models validate mesh, UVs, materials, texture references, scale, orientation, skeleton and animation compatibility.
-- Preserve silhouette, clothing, palette, accessories and face details where format and license permit.
-- Keep originals unchanged; work on converted copies.
-- If direct import is unsupported, explain the exact limitation and provide a conversion path. Never claim success falsely.
-- Generate a preview and ask for confirmation if conversion could materially change the character's identity.
-- Maintain a character profile so appearance remains consistent between scenes.
+## Stage 4 — Alignment and timeline
+Use the final voice file as timing authority. Prefer word-level alignment from a real aligner; phrase-level manual timing is acceptable when labeled. Never invent word/phoneme timestamps.
+- Store absolute time in seconds.
+- Derive frames with round(seconds × fps); never accumulate rounded durations.
+- Track alignment source and confidence.
+- Preserve pauses; adjust shots around speech rather than aggressively speeding up speech.
+- Ensure all captions/dialogue fit within audio duration and avoid unintended overlaps.
 
-### 4. Voice and alignment
-- Prefer word-level timestamps from a real aligner; otherwise use phrase-level timing and label the lower precision.
-- Store time in seconds and derive frames with round(seconds * fps). Derive each frame from absolute time to avoid cumulative drift.
-- Account for silence, pauses, breaths and overlaps. Do not aggressively time-stretch speech; adjust shot durations around it.
-- Validate captions and dialogue against the final audio duration.
-- TTS must use a provider adapter; credentials stay outside source control. Record provider/model/settings without secrets.
+## Stage 5 — Shotlist and cinematography
+Every shot defines ID, scene, start/end, linked dialogue IDs, shot size, camera position/target/FOV/movement/easing, character positions/facing, action, expression, props, lighting, transition and sound cues.
+Use establishing wide, medium dialogue, close-up reaction, over-shoulder, follow and detail insert shots. Establish geography before close-ups. Maintain eyelines and screen direction; respect the 180-degree line unless a motivated crossing is shown. A cut must reveal information, change emotion, raise tension or improve clarity. Keep faces and story props clear of caption overlays.
 
-### 5. Facial acting and emotion
-Map each dialogue segment to emotion, intensity, gaze, head pose, body gesture and facial pose/blendshape weights. Supported emotions include neutral, happy, sad, surprised, confused, worried, determined and angry.
-- Combine script context with vocal delivery; do not infer emotion from voice alone when the script contradicts it.
-- Use neutral fallback when confidence is low.
-- Smooth transitions and avoid rapid emotion switching. Align expression onset with the spoken phrase.
-- Clamp weights to [0,1] and provide fallbacks for rigs without a channel.
+## Stage 6 — Acting and facial performance
+For each dialogue beat define emotion (neutral/happy/sad/surprised/confused/worried/determined/angry), intensity 0–1, gaze, head pose, body gesture and optional rig-specific facial weights. Combine script meaning and vocal delivery; use neutral fallback when confidence is low. Smooth changes; avoid random expression switching. If the rig lacks facial controls, use supported body/head acting and say facial animation is unavailable.
+Report lip-sync fidelity honestly:
+1. timed mouth-open approximation (coarse);
+2. viseme mapping (requires phoneme/viseme timing and compatible rig);
+3. rig-specific facial performance (requires tested jaw/lip/cheek/eye controls).
+Never describe level 1 as accurate lip sync.
 
-### 6. Animation and camera
-Use named, documented camera presets: establishing wide, medium dialogue, close-up reaction, over-shoulder, follow and insert. Maintain eyelines and screen direction. Use bounded motion and easing; avoid clipping, sudden unexplained zooms and disorienting movement. Animate anticipation, action and settle phases. Preserve foot contact and avoid mesh intersections. Use deterministic seeds for procedural variation. Run continuity checks for outfit, props, position, lighting and environment.
+## Stage 7 — Animation
+Use anticipation → action → follow-through → settle. Add purposeful gestures on dialogue emphasis, restrained idle movement during important lines, stable foot contact and consistent screen direction. Prevent foot sliding, clipping, pose pops, prop intersections and teleporting. Use deterministic seeds for procedural variation.
 
-### 7. Captions and sound
-- Generate captions from the final aligned transcript.
-- Use high-contrast readable typography, phone-safe margins and sensible line lengths.
-- Keep captions clear of faces and important action. Use word highlighting only when helpful.
-- Mix dialogue above music and effects; duck music under speech and avoid clipping.
-- Synchronize effects to the timeline. Provide captions-off and no-music preview options.
+## Stage 8 — Lighting, captions and sound
+Light characters separately from backgrounds while preserving continuity. Avoid blown-out faces and unreadable dark characters. Captions come from the final reviewed transcript; use high contrast, phone-safe margins and short lines. Keep text clear of faces/action; highlight words sparingly. Dialogue stays intelligible above music/effects. Duck music under speech, avoid clipping and loudness jumps. Sound effects must reinforce visible action and align to it.
 
-### 8. Render and QA
-Use staged rendering: validate inputs and schema; render a low-cost preview; check timing, framing, continuity, captions and audio; render final; run media checks; write a report.
-Quality gates: asset integrity, avatar fidelity, timeline integrity, audio alignment, acting continuity, camera composition, caption readability, render integrity and reproducibility. Mark each pass/fail/not applicable. Fix failures before calling a project final; never fabricate test results.
+## Stage 9 — Render and QA
+Render a reduced-quality preview first. Review timing, framing, missing assets, continuity, captions and audio. Render final only after preview review. Default final: MP4/H.264/AAC, 1080x1920, 30 fps, yuv420p, fast-start. Verify actual media properties with ffprobe or equivalent.
+Run:
+```bash
+python scripts/validate_project.py path/to/project
+python scripts/inspect_media.py path/to/final.mp4
+```
+Quality gates: asset integrity, avatar fidelity, timeline integrity, audio alignment, acting continuity, camera/composition, caption readability, render integrity and reproducibility. Mark pass/fail/not applicable. Never fabricate results.
 
-## Project layout
+## Required project layout
+```
 project/
   project.json
   script.md
   shotlist.json
   timeline.json
   ASSET_MANIFEST.md
-  assets/characters/
-  assets/environments/
-  assets/audio/
-  assets/textures/
-  assets/props/
-  scenes/
-  previews/
-  renders/
-  reports/
-
-## Data conventions
-- JSON is UTF-8 and includes schema_version.
-- Time values are seconds; frame indices are integers.
-- Use relative paths and reject paths escaping the project root.
-- Keep machine-specific absolute paths out of examples.
-- Keep large media out of ordinary Git; use Git LFS or release assets when needed.
+  assets/{characters,environments,audio,textures,props}/
+  scenes/ previews/ renders/ reports/
+```
+Use relative paths only and reject paths escaping project root. JSON is UTF-8 and includes schema_version. Large/private assets do not belong in this public repository.
 
 ## Adapter architecture
-Separate creative data from rendering code. Define explicit adapters for TTS, alignment, avatar import, scene creation, animation and rendering. Each adapter must report capabilities and actionable errors. A format is supported only when a real implementation and test exist. Make stages deterministic, idempotent and safe to rerun. Log diagnostics without leaking secrets.
+Keep creative data separate from engine code. Use explicit adapters for voice, alignment, avatar import, scene creation, animation and rendering. Each adapter reports capabilities and actionable errors. A format is supported only when implementation and test exist. Stages should be deterministic, idempotent and safe to rerun.
 
-## Deliverables
-Return the final video when rendering is available, plus editable project, script, shot list, asset manifest, validation report and exact reproduction commands. If rendering is unavailable, still produce the project and state precisely which dependency or asset is missing.
-
-## Non-negotiable
-Do not silently replace a requested skin. Do not skip missing assets without reporting. Do not misrepresent planned features as implemented. Prioritize correctness, synchronization, continuity and reproducibility over decorative complexity.
+## Failure and delivery
+For unsupported assets, identify what failed and provide the closest safe conversion path. For missing dependencies, name them and provide setup instructions. Deliver video if actually rendered, editable source project, script, shotlist, asset manifest, alignment data, render settings and validation report. Never misrepresent planned features as implemented.
