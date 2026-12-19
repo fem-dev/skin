@@ -7,7 +7,7 @@
   },
   "proportions": {
     "head": [0.72, 0.72, 0.72],
-    "torso": [0.95, 0.48, 0.9]
+    "torso": [1.0, 1.0, 1.0]
   },
   "flower": {
     "petals": 5,
