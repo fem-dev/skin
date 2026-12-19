@@ -88,14 +88,21 @@ def inspect_r15(path, label):
     }
     # Blender may split one multi-material glTF mesh into several objects on re-import.
     # Validate the 15 logical body-part names rather than the importer object count.
-    logical_parts = {obj.name.split(".")[0] for obj in meshes}
+    skinned_meshes = [
+        obj for obj in meshes
+        if any(mod.type == "ARMATURE" and mod.object == armatures[0] for mod in obj.modifiers)
+    ]
+    logical_parts = {obj.name.split(".")[0] for obj in skinned_meshes}
     missing_parts = sorted(expected_parts - logical_parts)
-    if missing_parts or logical_parts - expected_parts:
+    if missing_parts or len(skinned_meshes) != 15:
+        helpers = [obj.name for obj in meshes if obj not in skinned_meshes]
         raise ValueError(
-            label + " body-part set mismatch; missing=%s extra=%s objects=%s"
-            % (missing_parts, sorted(logical_parts - expected_parts), [obj.name for obj in meshes])
+            label + " skinned body-part set mismatch; missing=%s skinned=%s unskinned_helpers=%s"
+            % (missing_parts, sorted(logical_parts), helpers)
         )
-    weighted = sum(1 for obj in meshes for vertex in obj.data.vertices if vertex.groups)
+    # Non-skinned helper meshes may be emitted by Blender's glTF importer for
+    # source custom-shape widgets. They are not avatar body parts.
+    weighted = sum(1 for obj in skinned_meshes for vertex in obj.data.vertices if vertex.groups)
     if weighted <= 0:
         raise ValueError(label + " contains no skinned vertices.")
     animations = sorted({action.name for action in bpy.data.actions})
@@ -104,6 +111,8 @@ def inspect_r15(path, label):
     return {
         "format": label,
         "logical_body_part_count": len(logical_parts),
+        "skinned_body_mesh_count": len(skinned_meshes),
+        "unskinned_helper_meshes": [obj.name for obj in meshes if obj not in skinned_meshes],
         "imported_mesh_object_count": len(meshes),
         "armature_count": len(armatures),
         "weighted_vertex_count": weighted,
