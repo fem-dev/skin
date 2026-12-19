@@ -1,0 +1,75 @@
+name: Build NIKA Roblox-style avatar
+
+on:
+  push:
+    branches:
+      - main
+      - feature/nika-roblox-avatar
+    paths:
+      - "assets/**"
+      - "scripts/**"
+      - "tests/**"
+      - ".github/workflows/build-nika-avatar.yml"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run Python contract tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Install pinned Blender
+        uses: bradyajohnston/setup-blender@v5
+        with:
+          version: 4.5.3
+
+      - name: Download pinned CC0 source rig
+        run: |
+          mkdir -p build/source build/output
+          curl --fail --location --retry 3 \
+            "https://raw.githubusercontent.com/Vuena/free-low-poly-characters-cc0/2c7dcbfcbbc7ebd977e2713c8effc4a635acd363/GLB/blocky_19_princess.glb" \
+            --output build/source/princess.glb
+          python -c "from pathlib import Path; p=Path('build/source/princess.glb'); assert p.read_bytes()[:4] == b'glTF', 'Source download is not a GLB file'"
+
+      - name: Build NIKA avatar
+        run: |
+          blender --background --python scripts/build_nika_avatar.py -- \
+            --input build/source/princess.glb \
+            --output-dir build/output \
+            --config assets/config/nika_avatar.json \
+            --manifest assets/manifest.json
+
+      - name: Re-import and validate GLB and FBX
+        run: |
+          blender --background --python scripts/validate_exports.py -- \
+            --glb build/output/nika-avatar.glb \
+            --fbx build/output/nika-avatar.fbx \
+            --report build/output/validation-report.json
+
+      - name: Upload validated avatar files
+        uses: actions/upload-artifact@v4
+        with:
+          name: nika-avatar-${{ github.sha }}
+          path: |
+            build/output/nika-avatar.glb
+            build/output/nika-avatar.fbx
+            build/output/build-report.json
+            build/output/validation-report.json
+          if-no-files-found: error
+          retention-days: 30
