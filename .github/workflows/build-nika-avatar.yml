@@ -55,6 +55,12 @@ jobs:
             --config assets/config/nika_avatar.json \
             --manifest assets/manifest.json
 
+      - name: Convert NIKA into a standard R15 humanoid rig
+        run: |
+          blender --background --python-exit-code 1 --python scripts/convert_to_r15.py -- \\
+            --input build/output/nika-avatar.glb \\
+            --output-dir build/output
+
       - name: Re-import and validate GLB and FBX
         run: |
           blender --background --python-exit-code 1 --python scripts/validate_exports.py -- \
@@ -71,5 +77,8 @@ jobs:
             build/output/nika-avatar.fbx
             build/output/build-report.json
             build/output/validation-report.json
+            build/output/nika-avatar-r15.glb
+            build/output/nika-avatar-r15.fbx
+            build/output/r15-build-report.json
           if-no-files-found: error
           retention-days: 30
