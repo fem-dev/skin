@@ -40,7 +40,7 @@
 - classify_r15(bone_names: list[str]) -> str returns not_verified for this Mixamo rig.
 - validate_scene_report(report: dict) -> bool requires meshes, an armature, and weighted vertices.
 
-- [ ] **Step 1: Write failing tests** for accepted CC0 provenance, rejected license/provenance, config validation, honest R15 status, and scene integrity.
+- [x] **Step 1: Write failing tests** for accepted CC0 provenance, rejected license/provenance, config validation, honest R15 status, and scene integrity.
 - [ ] **Step 2: Run tests** and confirm they fail because the module is absent.
 - [ ] **Step 3: Implement** the pure validation helpers and manifest.
 - [ ] **Step 4: Run the full unittest suite** and confirm all contract tests pass.
@@ -67,7 +67,7 @@
 
 **Files:**
 - Create: scripts/validate_exports.py
-- Create: tests/test_validation_rules.py
+- Extend: tests/test_nika_pipeline.py
 
 **Interfaces:**
 - CLI: blender -b --python scripts/validate_exports.py -- --glb <file> --fbx <file> --report <json>.
