@@ -1,4 +1,5 @@
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -7,7 +8,7 @@ import sys
 import bpy
 from mathutils import Matrix, Vector
 
-from nika_pipeline import classify_r15, validate_config, validate_scene_report
+from nika_pipeline import classify_r15, validate_config, validate_manifest, validate_scene_report
 
 
 def parse_args():
@@ -16,6 +17,7 @@ def parse_args():
     parser.add_argument("--input", required=True)
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--config", required=True)
+    parser.add_argument("--manifest", default="assets/manifest.json")
     return parser.parse_args(argv)
 
 
@@ -157,7 +159,11 @@ def build_character(armature, config):
         ("LeftFoot", 0.22, 0.34, "pink", "NIKA_LeftShoe"),
         ("RightFoot", 0.22, 0.34, "pink", "NIKA_RightShoe"),
     ]
+    torso_width, torso_depth, _ = config["proportions"]["torso"]
     for token, width, depth, color, label in segments:
+        if token in {"Spine", "Spine1", "Spine2"}:
+            width *= torso_width
+            depth *= torso_depth
         add_segment(armature, token, width, depth, mats[color], label)
 
     head = find_bone(armature, "Head")
@@ -196,7 +202,14 @@ def build_character(armature, config):
 def main():
     args = parse_args()
     config = read_json(args.config)
+    manifest = read_json(args.manifest)
     validate_config(config)
+    validate_manifest(manifest)
+    with open(args.input, "rb") as source_file:
+        if source_file.read(4) != b"glTF":
+            raise RuntimeError("Downloaded source is not a valid GLB file.")
+    with open(args.input, "rb") as source_file:
+        source_sha256 = hashlib.sha256(source_file.read()).hexdigest()
     os.makedirs(args.output_dir, exist_ok=True)
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -238,6 +251,9 @@ def main():
         "bone_names": [bone.name for bone in armature.data.bones],
         "animation_clips": animation_names,
         "r15_compatibility": classify_r15([bone.name for bone in armature.data.bones]),
+        "source_asset": manifest["asset_path"],
+        "source_commit": manifest["source_commit"],
+        "source_sha256": source_sha256,
     }
     validate_scene_report(scene_report)
 
