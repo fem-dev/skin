@@ -20,3 +20,15 @@ class WorkflowContractTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_workflow_builds_and_reimports_standard_r15_outputs(self):
+        workflow = (ROOT / ".github/workflows/build-nika-avatar.yml").read_text()
+        converter = (ROOT / "scripts/convert_to_r15.py").read_text()
+        self.assertIn("scripts/convert_to_r15.py", workflow)
+        self.assertIn("--r15-glb", workflow)
+        self.assertIn("--r15-fbx", workflow)
+        self.assertIn('"Root"', converter)
+        self.assertIn('"HumanoidRootNode"', converter)
+        self.assertIn('"LeftUpperArm"', converter)
+        self.assertIn('"RightFoot"', converter)
+        self.assertIn('if len(meshes) != 15', converter)
