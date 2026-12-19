@@ -5,6 +5,8 @@ import sys
 
 import bpy
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 from nika_pipeline import classify_r15, validate_scene_report
 
 
