@@ -16,6 +16,8 @@ def parse_args():
     parser.add_argument("--glb", required=True)
     parser.add_argument("--fbx", required=True)
     parser.add_argument("--report", required=True)
+    parser.add_argument("--r15-glb")
+    parser.add_argument("--r15-fbx")
     return parser.parse_args(argv)
 
 
@@ -53,16 +55,61 @@ def import_and_validate(path, label):
     return inspect_current_scene(label)
 
 
+def inspect_r15(path, label):
+    if not os.path.isfile(path) or os.path.getsize(path) < 16:
+        raise ValueError(label + " R15 export is missing or unexpectedly small.")
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    if label == "R15 GLB":
+        bpy.ops.import_scene.gltf(filepath=path)
+    else:
+        bpy.ops.import_scene.fbx(filepath=path, use_anim=True)
+    meshes = [obj for obj in bpy.context.scene.objects if obj.type == "MESH"]
+    armatures = [obj for obj in bpy.context.scene.objects if obj.type == "ARMATURE"]
+    if len(armatures) != 1:
+        raise ValueError(label + " must contain exactly one armature.")
+    expected = {
+        "Root", "HumanoidRootNode", "LowerTorso", "UpperTorso", "Head",
+        "LeftUpperArm", "LeftLowerArm", "LeftHand",
+        "RightUpperArm", "RightLowerArm", "RightHand",
+        "LeftUpperLeg", "LeftLowerLeg", "LeftFoot",
+        "RightUpperLeg", "RightLowerLeg", "RightFoot",
+    }
+    rig = armatures[0]
+    actual = {bone.name for bone in rig.data.bones}
+    missing = sorted(expected - actual)
+    if missing:
+        raise ValueError(label + " is missing standard R15 bones: " + ", ".join(missing))
+    if len(meshes) != 15:
+        raise ValueError(label + " must contain exactly 15 body meshes; found %d" % len(meshes))
+    weighted = sum(1 for obj in meshes for vertex in obj.data.vertices if vertex.groups)
+    if weighted <= 0:
+        raise ValueError(label + " contains no skinned vertices.")
+    return {
+        "format": label,
+        "body_mesh_count": len(meshes),
+        "armature_count": len(armatures),
+        "weighted_vertex_count": weighted,
+        "required_bones_present": True,
+    }
+
+
 def main():
     args = parse_args()
     results = [
         import_and_validate(args.glb, "GLB"),
         import_and_validate(args.fbx, "FBX"),
     ]
+    r15_results = []
+    if args.r15_glb:
+        r15_results.append(inspect_r15(args.r15_glb, "R15 GLB"))
+    if args.r15_fbx:
+        r15_results.append(inspect_r15(args.r15_fbx, "R15 FBX"))
     report = {
         "status": "passed",
-        "r15_compatibility": "not_verified",
+        "r15_compatibility": "standard_r15_structure_verified" if len(r15_results) == 2 else "not_verified",
         "formats": results,
+        "r15_formats": r15_results,
+        "roblox_studio_import_test": "not_run",
     }
     os.makedirs(os.path.dirname(os.path.abspath(args.report)), exist_ok=True)
     with open(args.report, "w", encoding="utf-8") as handle:
