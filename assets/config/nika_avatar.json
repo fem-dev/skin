@@ -1,0 +1,16 @@
+{
+  "palette": {
+    "pink": "#F28AB2",
+    "black": "#17131B",
+    "skin": "#F3C6A5",
+    "white": "#FFF4F7"
+  },
+  "proportions": {
+    "head": [0.72, 0.72, 0.72],
+    "torso": [0.95, 0.48, 0.9]
+  },
+  "flower": {
+    "petals": 5,
+    "radius": 0.18
+  }
+}
