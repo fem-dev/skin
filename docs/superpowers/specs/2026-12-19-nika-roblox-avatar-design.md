@@ -1,6 +1,6 @@
 # NIKA Roblox-Style Avatar — Design Specification
 
-**Status:** Approved concept; asset source selected  
+**Status:** Implemented and CI-validated; R15 compatibility not verified  
 **Date:** 2026-12-19  
 **Repository:** fem-dev/skin
 
