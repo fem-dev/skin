@@ -241,6 +241,11 @@ def main():
         parts.append(merge_mesh_group(rig, source, target_bone, prefixes))
     retarget_animations(source, rig, source_bones)
     bpy.data.objects.remove(source, do_unlink=True)
+    # Discard any non-character helper meshes carried through the source import.
+    part_ids = {obj.as_pointer() for obj in parts}
+    for obj in list(bpy.context.scene.objects):
+        if obj.type == "MESH" and obj.as_pointer() not in part_ids:
+            bpy.data.objects.remove(obj, do_unlink=True)
     validate_r15(rig, parts)
 
     bpy.ops.object.select_all(action="DESELECT")
