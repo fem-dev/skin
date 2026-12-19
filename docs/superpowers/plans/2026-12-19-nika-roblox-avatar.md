@@ -2,104 +2,103 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox syntax for tracking.
 
-**Goal:** Build a reproducible pipeline that converts a verified CC0 humanoid base into the blocky NIKA avatar and exports validated GLB and FBX files.
+**Goal:** Build a reproducible pipeline that uses a pinned CC0 blocky character rig to generate and validate the NIKA avatar in GLB and FBX formats.
 
-**Architecture:** A Blender Python pipeline downloads or receives a pinned CC0 source asset, inspects it, creates the blocky NIKA appearance while retaining/adapting a humanoid rig, and exports both formats. GitHub Actions runs the pipeline and publishes artifacts; Python validation checks the generated files and rig metadata.
+**Architecture:** Download the pinned Princess GLB from the CC0 sample repository, preserve its Mixamo-named 22-bone armature and animation clips, replace the source mesh with procedural blocky NIKA geometry, and export both formats. GitHub Actions runs tests and Blender in headless mode, then uploads validated artifacts.
 
-**Tech Stack:** Blender headless + Python, GitHub Actions, GLB/glTF, FBX, pytest or Blender-run validation scripts.
+**Tech Stack:** Blender 4.5.3 headless + Python, GitHub Actions, GLB/glTF, FBX, Python unittest.
 
 **Spec:** docs/superpowers/specs/2026-12-19-nika-roblox-avatar-design.md
 
 ## Global Constraints
-- Use only an asset whose downloadable license is verified; prefer CC0.
-- Do not claim exact Roblox R15 compatibility without passing structural and animation checks.
-- Do not commit generated binary model files through the text-only GitHub file API.
-- Pin external asset URLs/versions and Blender version; record provenance and license.
-- Preserve the existing README and repository history.
+- Use only the pinned asset at commit 2c7dcbfcbbc7ebd977e2713c8effc4a635acd363 and verify its CC0 1.0 provenance.
+- Preserve the 22-bone source armature and animations; generate new rigidly weighted block geometry.
+- Do not claim exact Roblox R15 compatibility; report not_verified.
+- Do not commit binary model outputs; publish them as CI artifacts.
+- Preserve existing repository history and README content while extending documentation.
 
 ## Review Focus
-- Asset source changes or download failures: fail closed with a clear message.
-- License ambiguity or mismatch: block asset use and do not package it.
-- Unexpected armature/bone naming or missing skin weights: fail validation.
-- Blender export/import regression: reopen both exports and validate non-empty mesh and armature.
-- CI environment/version drift: pin Blender and report its version in logs.
+- Asset download returns an HTML error or wrong file: verify GLB magic/header and fail.
+- Source armature bone names differ: fail with missing-bone report.
+- Animation clips are absent after import/export: fail validation.
+- Geometry loses weights or armature modifiers: fail validation.
+- Blender export/import regression: reopen GLB and FBX and validate both.
 
 ---
 
-### Task 1: Repository scaffolding and asset provenance
+### Task 1: Asset provenance and testable contracts
 
 **Files:**
 - Create: assets/ATTRIBUTION.md
-- Create: scripts/inspect_source.py
-- Create: tests/test_asset_manifest.py
-- Modify: README.md
+- Create: assets/manifest.json
+- Create: scripts/nika_pipeline.py
+- Create: tests/test_nika_pipeline.py
 
 **Interfaces:**
-- assets/ATTRIBUTION.md records source URL, creator, SPDX license, retrieval date, and verification evidence.
-- scripts/inspect_source.py accepts a local GLB path and prints machine-readable JSON containing mesh count, armature/bone names, skin-weight presence, and scene bounds.
+- validate_manifest(manifest: dict) -> bool checks source URL, immutable commit, GLB path, creator, CC0-1.0, and verification evidence.
+- validate_config(config: dict) -> bool checks palette, positive dimensions, and flower settings.
+- classify_r15(bone_names: list[str]) -> str returns not_verified for this Mixamo rig.
+- validate_scene_report(report: dict) -> bool requires meshes, an armature, and weighted vertices.
 
-- [ ] **Step 1: Write failing tests** for missing provenance fields, non-CC0 license, absent source URL, and malformed asset metadata.
-- [ ] **Step 2: Run tests** and confirm they fail before implementation.
-- [ ] **Step 3: Implement** manifest parsing and source inspection; do not download/use a model until its actual file license is verified.
-- [ ] **Step 4: Run tests** and confirm manifest validation passes/fails for the intended cases.
-- [ ] **Step 5: Commit** the provenance gate and inspection utility.
+- [ ] **Step 1: Write failing tests** for accepted CC0 provenance, rejected license/provenance, config validation, honest R15 status, and scene integrity.
+- [ ] **Step 2: Run tests** and confirm they fail because the module is absent.
+- [ ] **Step 3: Implement** the pure validation helpers and manifest.
+- [ ] **Step 4: Run the full unittest suite** and confirm all contract tests pass.
+- [ ] **Step 5: Commit** provenance and contract validation.
 
-### Task 2: NIKA avatar build pipeline
+### Task 2: Procedural NIKA geometry and exports
 
 **Files:**
 - Create: scripts/build_nika_avatar.py
 - Create: assets/config/nika_avatar.json
-- Create: tests/test_avatar_config.py
 
 **Interfaces:**
-- build_nika_avatar.py --input <source.glb> --output-dir <dir> --config assets/config/nika_avatar.json returns exit code 0 on success and non-zero on any failed precondition/export.
-- Config defines palette, accessory placement, hair, outfit, scale, and block-body proportions; visual values are data, not hard-coded in geometry functions.
+- CLI: blender -b --python scripts/build_nika_avatar.py -- --input <source.glb> --output-dir <dir> --config assets/config/nika_avatar.json
+- Output: nika-avatar.glb, nika-avatar.fbx, build-report.json.
+- Keep source armature/actions; replace source meshes with cuboid torso, head, arms, legs, black hair, and five-petal pink flower.
+- Every generated body part must have an armature modifier and a full-weight vertex group for its controlling bone.
 
-- [ ] **Step 1: Write failing config tests** for required palette keys, valid dimensions, and accessory/material names.
-- [ ] **Step 2: Run tests** and confirm failure.
-- [ ] **Step 3: Implement** Blender-side construction/adaptation: blocky segmented torso, head, arms, legs; black hair; pink poppy; pink/black outfit. Preserve/adapt source rig and skin weights; if the source skeleton cannot support the intended joints safely, stop rather than exporting a misleading rig.
-- [ ] **Step 4: Run Blender headless build** on a verified fixture asset and confirm both exports are created.
-- [ ] **Step 5: Commit** the pipeline and config.
+- [ ] **Step 1: Implement geometry only after Task 1 tests are green.**
+- [ ] **Step 2: Run Blender headless build** on the pinned source asset.
+- [ ] **Step 3: Inspect build report** for required bones, generated meshes, and preserved animation actions.
+- [ ] **Step 4: Commit** the build script and config.
 
-### Task 3: Export and rig validation
+### Task 3: Export validation
 
 **Files:**
 - Create: scripts/validate_exports.py
 - Create: tests/test_validation_rules.py
 
 **Interfaces:**
-- validate_exports.py --glb <file> --fbx <file> --report <json> emits a JSON report and exits non-zero if any required check fails.
-- Report includes format readability, mesh/armature counts, bone names/hierarchy, weighted vertices, and an explicit r15_compatibility value of verified, not_verified, or failed.
+- CLI: blender -b --python scripts/validate_exports.py -- --glb <file> --fbx <file> --report <json>.
+- Report includes per-format readability, mesh/armature counts, weighted vertex count, animation clip names, and r15_compatibility=not_verified.
 
-- [ ] **Step 1: Write failing tests** for empty files, missing armature, unweighted meshes, broken hierarchy, and honest R15 status.
+- [ ] **Step 1: Write failing tests** for empty scenes, missing armatures, unweighted meshes, and incorrect R15 status.
 - [ ] **Step 2: Run tests** and confirm failure.
-- [ ] **Step 3: Implement** Blender import/reopen checks and rig assertions. Treat a generic humanoid skeleton as not verified R15.
-- [ ] **Step 4: Validate** known-good and intentionally-invalid fixtures.
+- [ ] **Step 3: Implement** Blender re-import checks for GLB and FBX.
+- [ ] **Step 4: Run tests and validate both exported files.**
 - [ ] **Step 5: Commit** validation scripts and tests.
 
 ### Task 4: Reproducible GitHub Actions build
 
 **Files:**
 - Create: .github/workflows/build-nika-avatar.yml
-- Create: requirements-test.txt
 - Modify: README.md
 
 **Interfaces:**
-- Workflow supports manual dispatch and runs on relevant changes to scripts/config.
-- Successful workflow uploads nika-avatar.glb, nika-avatar.fbx, and validation-report.json as artifacts.
-- Failed license, build, or validation checks fail the workflow and do not publish model artifacts.
+- Workflow runs on pull requests, pushes to the feature branch/main, and manual dispatch.
+- Pin Blender to 4.5.3 and the source asset to the commit above.
+- Successful workflow uploads nika-avatar.glb, nika-avatar.fbx, build-report.json, and validation-report.json.
 
-- [ ] **Step 1: Write workflow/config tests** for pinned Blender version, required validation invocation, and artifact paths.
-- [ ] **Step 2: Run tests** and confirm failure.
-- [ ] **Step 3: Implement** the workflow with pinned tool versions, cache only safe dependencies, and upload artifacts only after validation.
-- [ ] **Step 4: Run the workflow** on GitHub Actions and inspect its logs/artifacts; do not claim success until the run is observed.
-- [ ] **Step 5: Commit** workflow and usage documentation.
+- [ ] **Step 1: Implement** workflow with Python unit tests, pinned Blender installation, source download, build, validation, and artifact upload.
+- [ ] **Step 2: Trigger or observe a workflow run** and inspect its logs and artifacts.
+- [ ] **Step 3: Update README** with exact run and artifact retrieval instructions.
+- [ ] **Step 4: Commit** workflow and documentation.
 
 ---
 
 ## Self-review
-- Spec coverage: license/provenance (Task 1); NIKA look and rig adaptation (Task 2); export integrity and honest R15 status (Task 3); reproducible CI and artifacts (Task 4).
-- Step granularity: each task separates failing tests, implementation, verification, and commit.
-- Type/interface consistency: CLI flags and report fields are defined at the owning task.
-- Review focus: all five principal failure classes are assigned to explicit tests/validation.
-- Proportion: four independently reviewable tasks; no binary assets are embedded in this plan.
+- Spec coverage: provenance (Task 1); NIKA look and rig preservation (Task 2); export integrity and honest R15 status (Task 3); reproducible CI and artifacts (Task 4).
+- The source model is used only as a CC0 rig/animation base; its visible mesh is replaced.
+- R15 compatibility is explicitly not claimed.
+- Blender runtime behavior remains subject to a real GitHub Actions run; no success claim is made before inspecting that run.
