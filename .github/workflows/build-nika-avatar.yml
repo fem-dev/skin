@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -84,3 +84,16 @@ jobs:
             build/output/r15-build-report.json
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish R15 GLB into repository
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feature/nika-roblox-avatar'
+        run: |
+          mkdir -p assets/models
+          cp build/output/nika-avatar-r15.glb assets/models/nika-avatar-r15.glb
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/models/nika-avatar-r15.glb
+          if ! git diff --cached --quiet; then
+            git commit -m "Add validated NIKA R15 GLB model"
+            git push
+          fi
