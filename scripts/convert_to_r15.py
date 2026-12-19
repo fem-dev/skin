@@ -241,11 +241,18 @@ def main():
         parts.append(merge_mesh_group(rig, source, target_bone, prefixes))
     retarget_animations(source, rig, source_bones)
     bpy.data.objects.remove(source, do_unlink=True)
-    # Discard any non-character helper meshes carried through the source import.
-    part_ids = {obj.as_pointer() for obj in parts}
-    for obj in list(bpy.context.scene.objects):
-        if obj.type == "MESH" and obj.as_pointer() not in part_ids:
+    # Keep only the rig and the 15 body-part objects. This also removes
+    # unlinked helper/custom-shape objects (for example source Icosphere widgets).
+    allowed_ids = {rig.as_pointer(), *(obj.as_pointer() for obj in parts)}
+    for obj in list(bpy.data.objects):
+        if obj.as_pointer() not in allowed_ids:
             bpy.data.objects.remove(obj, do_unlink=True)
+    for pose_bone in rig.pose.bones:
+        pose_bone.custom_shape = None
+    scene_meshes = [obj for obj in bpy.context.scene.objects if obj.type == "MESH"]
+    if len(scene_meshes) != 15:
+        raise RuntimeError("Expected 15 body meshes before export; found %d: %s"
+                           % (len(scene_meshes), [obj.name for obj in scene_meshes]))
     validate_r15(rig, parts)
 
     bpy.ops.object.select_all(action="DESELECT")
