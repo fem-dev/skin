@@ -79,16 +79,35 @@ def inspect_r15(path, label):
     missing = sorted(expected - actual)
     if missing:
         raise ValueError(label + " is missing standard R15 bones: " + ", ".join(missing))
-    if len(meshes) != 15:
-        raise ValueError(label + " must contain exactly 15 body meshes; found %d" % len(meshes))
+    expected_parts = {
+        "LowerTorso", "UpperTorso", "Head",
+        "LeftUpperArm", "LeftLowerArm", "LeftHand",
+        "RightUpperArm", "RightLowerArm", "RightHand",
+        "LeftUpperLeg", "LeftLowerLeg", "LeftFoot",
+        "RightUpperLeg", "RightLowerLeg", "RightFoot",
+    }
+    # Blender may split one multi-material glTF mesh into several objects on re-import.
+    # Validate the 15 logical body-part names rather than the importer object count.
+    logical_parts = {obj.name.split(".")[0] for obj in meshes}
+    missing_parts = sorted(expected_parts - logical_parts)
+    if missing_parts or logical_parts - expected_parts:
+        raise ValueError(
+            label + " body-part set mismatch; missing=%s extra=%s objects=%s"
+            % (missing_parts, sorted(logical_parts - expected_parts), [obj.name for obj in meshes])
+        )
     weighted = sum(1 for obj in meshes for vertex in obj.data.vertices if vertex.groups)
     if weighted <= 0:
         raise ValueError(label + " contains no skinned vertices.")
+    animations = sorted({action.name for action in bpy.data.actions})
+    if not animations:
+        raise ValueError(label + " contains no retargeted animation clips.")
     return {
         "format": label,
-        "body_mesh_count": len(meshes),
+        "logical_body_part_count": len(logical_parts),
+        "imported_mesh_object_count": len(meshes),
         "armature_count": len(armatures),
         "weighted_vertex_count": weighted,
+        "animation_clips": animations,
         "required_bones_present": True,
     }
 
