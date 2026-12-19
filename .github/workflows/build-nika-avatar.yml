@@ -57,8 +57,8 @@ jobs:
 
       - name: Convert NIKA into a standard R15 humanoid rig
         run: |
-          blender --background --python-exit-code 1 --python scripts/convert_to_r15.py -- \\
-            --input build/output/nika-avatar.glb \\
+          blender --background --python-exit-code 1 --python scripts/convert_to_r15.py -- \
+            --input build/output/nika-avatar.glb \
             --output-dir build/output
 
       - name: Re-import and validate GLB and FBX
@@ -66,6 +66,8 @@ jobs:
           blender --background --python-exit-code 1 --python scripts/validate_exports.py -- \
             --glb build/output/nika-avatar.glb \
             --fbx build/output/nika-avatar.fbx \
+            --r15-glb build/output/nika-avatar-r15.glb \
+            --r15-fbx build/output/nika-avatar-r15.fbx \
             --report build/output/validation-report.json
 
       - name: Upload validated avatar files
