@@ -24,3 +24,12 @@ Plan: docs/superpowers/plans/2026-12-19-nika-roblox-avatar.md
 - Files: nika-avatar.glb (259604 bytes), nika-avatar.fbx (1926460 bytes), build-report.json, validation-report.json.
 - GLB magic header verified as glTF; FBX binary header verified as Kaydara FBX Binary.
 - Final review: self-review (no subagent tool).
+
+## R15 conversion continuation
+- Added `scripts/convert_to_r15.py`: creates the standard 17-bone hierarchy (15 articulated body-part bones plus Root and HumanoidRootNode), combines NIKA geometry into 15 logical body meshes, and bakes the ten source animation clips onto the converted rig.
+- Updated the GitHub Actions workflow to export R15 GLB/FBX and re-import them for validation.
+- Added contract tests for the conversion workflow; the Python contract-test step passed in run 16.
+- Run 14: conversion completed; validation caught a 16th imported GLB object caused by multi-material/helper geometry.
+- Run 15: validation identified an unrecognized Icosphere helper mesh; conversion was updated to remove non-body helper meshes before export.
+- Run 16 (commit `9da2473e3c19ff445e764face3ddcd5ba7827bff`) is currently in progress. Do not claim final artifact validation until the run completes.
+- Roblox Studio import and in-game animation playback have not been tested. Marketplace cage meshes and the full attachment set are not included.
