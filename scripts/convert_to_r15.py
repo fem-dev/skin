@@ -264,7 +264,7 @@ def main():
     fbx = os.path.join(args.output_dir, "nika-avatar-r15.fbx")
     bpy.ops.export_scene.gltf(
         filepath=glb, export_format="GLB", export_skins=True,
-        export_animations=True, export_nla_strips=True,
+        export_animations=True, export_nla_strips=True, use_selection=True,
     )
     bpy.ops.export_scene.fbx(
         filepath=fbx, use_selection=True, object_types={"ARMATURE", "MESH"},
