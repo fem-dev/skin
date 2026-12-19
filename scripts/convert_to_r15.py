@@ -175,6 +175,8 @@ def retarget_animations(source, target, source_bones):
         bpy.ops.object.select_all(action="DESELECT")
         target.select_set(True)
         bpy.context.view_layer.objects.active = target
+        bpy.ops.object.mode_set(mode="POSE")
+        bpy.ops.pose.select_all(action="SELECT")
         before = set(bpy.data.actions)
         bpy.ops.nla.bake(
             frame_start=math.floor(start),
@@ -187,8 +189,10 @@ def retarget_animations(source, target, source_bones):
         )
         created = [item for item in bpy.data.actions if item not in before]
         if not created:
+            bpy.ops.object.mode_set(mode="OBJECT")
             raise RuntimeError("Animation bake produced no action for " + action.name)
         baked = created[-1]
+        bpy.ops.object.mode_set(mode="OBJECT")
         baked.name = "NIKA_R15_" + action.name
         track = target.animation_data.nla_tracks.new()
         track.name = baked.name
@@ -198,6 +202,8 @@ def retarget_animations(source, target, source_bones):
     for pose_bone in target.pose.bones:
         for constraint in list(pose_bone.constraints):
             pose_bone.constraints.remove(constraint)
+    if target.mode != "OBJECT":
+        bpy.ops.object.mode_set(mode="OBJECT")
     source.animation_data.action = None
 
 
