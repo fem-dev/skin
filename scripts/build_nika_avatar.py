@@ -8,6 +8,8 @@ import sys
 import bpy
 from mathutils import Matrix, Vector
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 from nika_pipeline import classify_r15, validate_config, validate_manifest, validate_scene_report
 
 
