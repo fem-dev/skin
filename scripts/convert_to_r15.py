@@ -141,9 +141,12 @@ def merge_mesh_group(rig, source, target_bone, prefixes):
     if len(objects) > 1:
         bpy.ops.object.join()
     active.name = target_bone
+    active_world = active.matrix_world.copy()
     group = active.vertex_groups.new(name=target_bone)
     group.add(list(range(len(active.data.vertices))), 1.0, "REPLACE")
     active.parent = rig
+    active.matrix_parent_inverse = rig.matrix_world.inverted()
+    active.matrix_world = active_world
     modifier = active.modifiers.new(name="NIKA R15 Skin", type="ARMATURE")
     modifier.object = rig
     return active
@@ -254,6 +257,7 @@ def main():
     bpy.ops.export_scene.fbx(
         filepath=fbx, use_selection=True, object_types={"ARMATURE", "MESH"},
         add_leaf_bones=False, bake_anim=True,
+        bake_anim_use_nla_strips=True,
     )
     report = {
         "status": "built",
